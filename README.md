@@ -1,34 +1,36 @@
-# BODH — University Result Reliability & Incident Response
+# BODH Connected Backend Starter
 
-A GitHub Pages-ready browser edition of BODH.
+This folder adds a FastAPI backend for the existing GitHub Pages frontend.
 
-## Deploy on GitHub Pages
-1. Create a new GitHub repository named `BODH` (or any name).
-2. Upload `index.html` and this `README.md` to the repository root.
-3. Open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Select branch `main` and folder `/ (root)`, then Save.
-6. Wait for GitHub Pages to publish the site. Your URL will appear in Settings → Pages.
+## Included API endpoints
+- `GET /health` — reports whether Groq and Hindsight environment keys are configured.
+- `POST /api/chat` — calls Groq using backend-held credentials.
+- `POST /api/incidents` and `GET /api/incidents` — stores incident records in SQLite.
+- `POST /api/memory/retain` — stores an experience in Hindsight.
+- `POST /api/memory/recall` — retrieves related Hindsight memories.
+- `POST /api/monitor/check` — server-side read-only HTTP check.
+- `GET /metrics` — Prometheus metrics.
+- `GET /api/policy` — declares action allowlist; no host commands are executed.
 
-## Included
-- Overview dashboard and simulated service metrics
-- CSVTU-style sample result portal (fictional data only)
-- Lab traffic generator and fault injection
-- Rule-based incident investigation with evidence
-- Bounded simulated recovery actions and verification
-- Browser localStorage incident memory (persists on same browser/device)
-- Incident history export
-- Basic external website browser check with explicit CORS limitations
-- Local assistant for status, incident and memory queries
+## Deploy
+1. Keep your existing `index.html` in the repository root.
+2. Add this `backend` folder to the same GitHub repository.
+3. In Render, create a new **Web Service** from that repository.
+4. Set **Root Directory** to `backend`.
+5. Build command: `pip install -r requirements.txt`
+6. Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+7. Add `GROQ_API_KEY` and `HINDSIGHT_API_KEY` as private environment variables in Render.
+8. Set `ALLOWED_ORIGINS` to `https://priyalchawda.github.io`.
+9. Deploy, then open `https://YOUR-SERVICE.onrender.com/health`.
 
-## Important limitations
-This is a self-contained frontend/browser edition. It does **not** yet connect to:
-- Groq LLM API
-- Hindsight hosted memory
-- Prometheus / Grafana
-- A real backend monitoring probe
-- Real server-side autonomous recovery
+## Security and scope
+- Never commit `.env` or real API keys.
+- The Groq key and Hindsight key stay on the backend.
+- The monitor is read-only and should only be used for sites you are authorized to monitor.
+- The policy endpoint is informational only. No Docker/container action executor is included or enabled.
+- SQLite on an ephemeral free host may not persist across redeploys/restarts. Use a persistent disk or managed PostgreSQL for durable incident records.
+- Hindsight memory is separate from the SQLite incident list.
+- GitHub Pages remains a static frontend. It cannot host this Python API.
 
-Do not place API keys in this public repository or frontend JavaScript. A secure backend is required for those integrations. Real Mode is read-only; the lab's fault injection and recovery are simulations and do not affect any real university system.
-
-The sample result portal is not an official CSVTU service and uses generated fictional marks.
+## Current integration status
+This is a deployable backend starter. It does not connect automatically until you deploy it and enter valid credentials. The current frontend also needs its API base URL wiring to call these endpoints; this package deliberately does not claim that wiring or live deployment has already happened.
